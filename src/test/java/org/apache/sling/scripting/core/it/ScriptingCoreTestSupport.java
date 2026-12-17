@@ -26,6 +26,7 @@ import org.ops4j.pax.exam.options.extra.VMOption;
 import static org.apache.sling.testing.paxexam.SlingOptions.awaitility;
 import static org.apache.sling.testing.paxexam.SlingOptions.eventadmin;
 import static org.apache.sling.testing.paxexam.SlingOptions.scr;
+import static org.apache.sling.testing.paxexam.SlingOptions.versionResolver;
 import static org.ops4j.pax.exam.CoreOptions.composite;
 import static org.ops4j.pax.exam.CoreOptions.mavenBundle;
 import static org.ops4j.pax.exam.CoreOptions.vmOption;
@@ -37,6 +38,8 @@ public class ScriptingCoreTestSupport extends TestSupport {
     final int httpPort = findFreePort();
 
     public ModifiableCompositeOption baseConfiguration() {
+        versionResolver.setVersion(
+                "org.apache.aries.spifly", "org.apache.aries.spifly.dynamic.framework.extension", "1.3.8");
         return composite(
                 // update pax logging for SLF4J 2
                 mavenBundle()

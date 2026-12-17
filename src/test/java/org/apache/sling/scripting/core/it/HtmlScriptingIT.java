@@ -22,10 +22,11 @@ import javax.inject.Inject;
 import javax.script.ScriptEngineFactory;
 
 import java.io.IOException;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.sling.api.adapter.AdapterFactory;
 import org.apache.sling.api.servlets.ServletResolver;
-import org.apache.sling.resource.presence.ResourcePresence;
+import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.junit.Test;
@@ -44,6 +45,7 @@ import org.ops4j.pax.tinybundles.TinyBundle;
 import org.osgi.service.http.HttpService;
 
 import static org.apache.sling.testing.paxexam.SlingOptions.spifly;
+import static org.awaitility.Awaitility.await;
 import static org.junit.Assert.assertEquals;
 import static org.ops4j.pax.exam.CoreOptions.composite;
 import static org.ops4j.pax.exam.CoreOptions.mavenBundle;
@@ -55,6 +57,8 @@ import static org.ops4j.pax.exam.cm.ConfigurationAdminOptions.newConfiguration;
 @RunWith(PaxExam.class)
 @ExamReactorStrategy(PerClass.class)
 public class HtmlScriptingIT extends ScriptingCoreTestSupport {
+
+    private static final String OAK_VERSION = "1.76.0";
 
     @Inject
     protected ServletResolver servletResolver;
@@ -74,18 +78,6 @@ public class HtmlScriptingIT extends ScriptingCoreTestSupport {
     @Inject
     @Filter(value = "(names=thymeleaf)")
     protected ScriptEngineFactory thymeleafScriptEngineFactory;
-
-    @Inject
-    @Filter(value = "(path=/apps/htl)")
-    private ResourcePresence htl;
-
-    @Inject
-    @Filter(value = "(path=/apps/thymeleaf)")
-    private ResourcePresence thymeleaf;
-
-    @Inject
-    @Filter(value = "(path=/content/scripting)")
-    private ResourcePresence scripting;
 
     private static ModifiableCompositeOption management() {
         return composite(
@@ -421,7 +413,7 @@ public class HtmlScriptingIT extends ScriptingCoreTestSupport {
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-jackrabbit-api")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("jackrabbit-data")
@@ -476,51 +468,55 @@ public class HtmlScriptingIT extends ScriptingCoreTestSupport {
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-api")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-authorization-principalbased")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-blob")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-blob-plugins")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-commons")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-core")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-core-spi")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-jcr")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-query-spi")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-security-spi")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-store-composite")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-store-spi")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
+                mavenBundle()
+                        .groupId("org.apache.jackrabbit")
+                        .artifactId("oak-shaded-guava")
+                        .version(OAK_VERSION),
                 mavenBundle().groupId("com.google.guava").artifactId("guava").version("15.0"),
                 mavenBundle()
                         .groupId("org.apache.felix")
@@ -637,19 +633,19 @@ public class HtmlScriptingIT extends ScriptingCoreTestSupport {
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-lucene")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-segment-tar")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.jackrabbit")
                         .artifactId("oak-store-document")
-                        .version("1.48.0"),
+                        .version(OAK_VERSION),
                 mavenBundle()
                         .groupId("org.apache.sling")
                         .artifactId("org.apache.sling.jcr.oak.server")
-                        .version("1.3.0"),
+                        .version("1.4.4"),
                 newConfiguration("org.apache.jackrabbit.oak.segment.SegmentNodeStoreService")
                         .put("repository.home", repositoryHome)
                         .put("name", "Default NodeStore")
@@ -676,7 +672,7 @@ public class HtmlScriptingIT extends ScriptingCoreTestSupport {
                 mavenBundle()
                         .groupId("commons-codec")
                         .artifactId("commons-codec")
-                        .version("1.15"),
+                        .version("1.17.2"),
                 mavenBundle()
                         .groupId("org.apache.commons")
                         .artifactId("commons-collections4")
@@ -768,15 +764,6 @@ public class HtmlScriptingIT extends ScriptingCoreTestSupport {
                         .put("scripts", new String[] {
                             "create path (sling:OrderedFolder) /content\nset ACL for everyone\nallow jcr:read on /content\nend"
                         })
-                        .asOption(),
-                factoryConfiguration("org.apache.sling.resource.presence.internal.ResourcePresenter")
-                        .put("path", "/apps/htl")
-                        .asOption(),
-                factoryConfiguration("org.apache.sling.resource.presence.internal.ResourcePresenter")
-                        .put("path", "/apps/thymeleaf")
-                        .asOption(),
-                factoryConfiguration("org.apache.sling.resource.presence.internal.ResourcePresenter")
-                        .put("path", "/content/scripting")
                         .asOption()));
     }
 
@@ -803,15 +790,22 @@ public class HtmlScriptingIT extends ScriptingCoreTestSupport {
 
     @Test
     public void testHtlTitle() throws IOException {
-        final String url = String.format("http://localhost:%s/scripting/htl.html", httpPort());
-        final Document document = Jsoup.connect(url).get();
-        assertEquals("Sling Scripting HTL", document.title());
+        assertTitle("htl", "Sling Scripting HTL");
     }
 
     @Test
     public void testThymeleafTitle() throws IOException {
-        final String url = String.format("http://localhost:%s/scripting/thymeleaf.html", httpPort());
-        final Document document = Jsoup.connect(url).get();
-        assertEquals("Sling Scripting Thymeleaf", document.title());
+        assertTitle("thymeleaf", "Sling Scripting Thymeleaf");
+    }
+
+    private void assertTitle(final String script, final String expectedTitle) throws IOException {
+        final String url = String.format("http://localhost:%s/scripting/%s.html", httpPort(), script);
+        await().alias(url).atMost(30, TimeUnit.SECONDS).untilAsserted(() -> {
+            final Connection.Response response =
+                    Jsoup.connect(url).ignoreHttpErrors(true).execute();
+            assertEquals("HTTP status for " + url, 200, response.statusCode());
+            final Document document = response.parse();
+            assertEquals(expectedTitle, document.title());
+        });
     }
 }
