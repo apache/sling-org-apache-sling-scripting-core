@@ -64,7 +64,7 @@ public final class CaptureJakartaResponseWrapper extends HttpServletResponseWrap
     public void flushBuffer() throws IOException {
         if (isBinaryResponse()) {
             getResponse().getOutputStream().flush();
-        } else {
+        } else if (writer != null) {
             writer.flush();
         }
     }

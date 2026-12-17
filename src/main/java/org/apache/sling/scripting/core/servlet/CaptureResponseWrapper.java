@@ -65,7 +65,7 @@ public final class CaptureResponseWrapper extends HttpServletResponseWrapper {
     public void flushBuffer() throws IOException {
         if (isBinaryResponse()) {
             getResponse().getOutputStream().flush();
-        } else {
+        } else if (writer != null) {
             writer.flush();
         }
     }
